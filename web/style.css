@@ -1,0 +1,76 @@
+/* The scan window's look (app/ui_style.py): same colours, cards and buttons. */
+:root {
+  --bg: #eef1f5; --card: #ffffff; --border: #d5dbe3; --fg: #1d2433; --muted: #5b6577;
+  --accent: #1f4e9c; --accent-d: #173b77; --good: #2e7d32; --bad: #c62828; --warn: #e07b39;
+  --grey: #8a94a6; --header: #1b2a4a; --hint: #e3ecfa;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+/* at least the window's height (the plots fill it); taller when the content needs it (narrow screens) */
+body {
+  min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--fg);
+  font: 14px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+.top { display: flex; align-items: center; gap: 16px; background: var(--header); color: #fff; padding: 12px 18px; }
+.top h1 { margin: 0; font-size: 21px; }
+.top .sub { color: #b8c4dc; }
+.badge { margin-left: auto; background: var(--warn); font-weight: 700; padding: 4px 12px; white-space: nowrap; }
+
+main { flex: 1 0 auto; display: grid; grid-template-columns: 340px 1fr; gap: 12px; padding: 12px; }
+.side { display: flex; flex-direction: column; gap: 10px; }
+.card { background: var(--card); border: 1px solid var(--border); padding: 10px 12px 12px; }
+.card h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 15px; }
+.num { display: inline-block; width: 20px; text-align: center; background: var(--accent); color: #fff; font-size: 13px; }
+.field { display: block; margin: 6px 0; }
+.field select, .field input { display: block; width: 100%; margin-top: 3px; }
+.field.inline { display: flex; align-items: center; gap: 8px; }
+.field.inline input { width: 80px; margin: 0; }
+.row { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.x { color: var(--muted); margin-right: auto; }
+.muted { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+.about { color: var(--muted); font-size: 12.5px; margin: 2px 2px 0; }
+
+input, select {
+  font: inherit; color: var(--fg); background: #fff; border: 1px solid var(--border); padding: 4px 6px;
+}
+input.small { width: 58px; }
+button {
+  font: inherit; color: var(--fg); background: #e4e8ef; border: 1px solid var(--border); padding: 5px 12px;
+  cursor: pointer;
+}
+button:hover:not(:disabled) { background: #d9dfe8; }
+button:active:not(:disabled) { background: #cfd6e0; }
+button:disabled { color: #a3abb8; background: #f0f2f5; cursor: default; }
+button.next { background: var(--accent); border-color: var(--accent-d); color: #fff; }
+button.next:hover:not(:disabled) { background: #2a5fb5; }
+button.next:disabled { background: #b4c2dc; color: #f3f6fb; }
+button.stop { background: var(--bad); border-color: #8e1b1b; color: #fff; font-weight: 600; }
+button.stop:disabled { background: #ecc6c6; border-color: #e3b5b5; color: #fdf2f2; }
+
+.panel { background: var(--card); border: 1px solid var(--border); padding: 10px; display: flex;
+  flex-direction: column; min-width: 0; min-height: 0; }
+.hint { background: var(--hint); color: var(--accent-d); font-weight: 700; padding: 8px 14px; }
+.progress { display: flex; align-items: center; gap: 12px; margin: 8px 0 2px; }
+.progress .bar { flex: 1; height: 12px; background: #e4e8ef; border: 1px solid var(--border); }
+.progress .bar div { height: 100%; width: 0; background: var(--accent); }
+.progress span { width: 330px; margin: 0; }
+.plots { flex: 1; display: grid; grid-template-columns: 1fr 1.15fr; gap: 12px; min-height: 560px; }
+.imgcol, .rightcol { display: flex; flex-direction: column; min-width: 0; }
+/* each plot fills a box the layout sizes; the canvas is placed over it, so its pixels never feed back into the layout */
+.cv { position: relative; flex: 1 1 0; min-height: 250px; }
+.cv canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cv-img { min-height: 300px; }
+#cbar { width: 100%; height: 54px; display: block; }
+.result { text-align: center; min-height: 44px; padding: 4px 8px 0; }
+.checks { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 6px 4px 0; font-size: 13px; min-height: 26px; }
+.checks b { margin-right: 4px; }
+.ok { color: var(--good); } .fail { color: var(--bad); } .na { color: var(--muted); }
+footer { background: #dfe4ec; color: var(--muted); font-size: 13px; padding: 4px 12px; }
+.noscript { padding: 20px; }
+
+@media (max-width: 1000px) {
+  main { grid-template-columns: 1fr; }
+  .plots { grid-template-columns: 1fr; }
+  .cv-img { min-height: 360px; }
+  .top .sub { display: none; }
+}

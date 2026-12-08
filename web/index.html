@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EIT scan: practice</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>EIT scan</h1>
+  <span class="sub">practice in the browser &middot; 8 electrodes &middot; adjacent drive &middot; 40 readings per frame</span>
+  <span class="badge">PRACTICE &middot; simulated data</span>
+</header>
+
+<main>
+  <aside class="side">
+    <section class="card">
+      <h2><span class="num">1</span>Tank</h2>
+      <label class="field">What's in the tank
+        <select id="object"></select>
+      </label>
+      <label class="field inline">Noise per reading (%)
+        <input id="noise" type="number" min="0" max="20" step="0.1">
+      </label>
+      <p class="muted">A model of the kit's 100 mm gel tank. Change what's in it between sets, as you would
+        in the lab.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">2</span>Scan</h2>
+      <label class="field">Label
+        <input id="label" list="labels" value="baseline" autocomplete="off" spellcheck="false">
+        <datalist id="labels"><option value="baseline"><option value="water"><option value="peg_centre"></datalist>
+      </label>
+      <div class="row">
+        <button id="scan1">Scan once</button>
+        <button id="repeat">Repeat</button>
+        <input id="nrep" type="number" min="2" max="100" value="5" class="small"><span class="x">&times;</span>
+        <button id="stop" class="stop" disabled>Stop</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">3</span>Image and files</h2>
+      <div class="row">
+        <button id="usebase">Use this set as baseline</button>
+        <button id="forget">Forget set</button>
+      </div>
+      <p id="baseinfo" class="muted">Baseline: none yet</p>
+      <div class="row">
+        <button id="csv">Download frames (CSV)</button>
+        <button id="restart">Start over</button>
+      </div>
+    </section>
+
+    <p class="about">The same tank model, image and checks as the EIT scan kit's practice mode. Nothing you do
+      here leaves this page. For real scans use the kit's <b>Start EIT scan</b>.</p>
+  </aside>
+
+  <section class="panel">
+    <div id="hint" class="hint"></div>
+    <div class="progress"><div class="bar"><div id="bar"></div></div><span id="progtext" class="muted"></span></div>
+    <div class="plots">
+      <div class="imgcol">
+        <div class="cv cv-img"><canvas id="img"></canvas></div>
+        <canvas id="cbar"></canvas>
+        <div id="result" class="result"></div>
+      </div>
+      <div class="rightcol">
+        <div class="cv cv-read"><canvas id="read"></canvas></div>
+        <div class="cv cv-hist"><canvas id="hist"></canvas></div>
+      </div>
+    </div>
+    <div id="checks" class="checks"><span class="muted">Checks of the last frame appear here.</span></div>
+  </section>
+</main>
+<footer id="status">Ready.</footer>
+
+<noscript><p class="noscript">This page needs JavaScript.</p></noscript>
+<script src="practice_data.js"></script>
+<script src="eit_core.js"></script>
+<script src="practice.js"></script>
+</body>
+</html>

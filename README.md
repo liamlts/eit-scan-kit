@@ -94,6 +94,10 @@ and keeps the computer from sleeping while the relay runs. Details are in `docs/
 
 The blue bar above the plots always says what to do next.
 
+The same practice also runs in a web browser, with nothing to install: open `web/index.html`
+(double-click it). It has the simulated tank only. Frames stay in the page until you close it;
+"Download frames (CSV)" saves them.
+
 ## A real session
 
 1. Pick "Real hardware", say where the Arduino is, press Connect. The badge at the top turns green.
@@ -159,6 +163,9 @@ the screen it moves to the next V/div up and takes the reading again (both show 
 - `python app/eit_scan.py --selftest` tests the engine on the simulated tank and test ring.
 - `python app/check_setup.py --hardware` (or `--practice`) runs the setup checks in a terminal.
 - `app/eit_acquire.py` still works from the command line, as before.
+- `web/` is the browser practice page. Its maths (`web/eit_core.js`) is a copy of the image and checks
+  code in `app/`, so change the two together. After changing the tank model, the mesh or `CHECKS`, run
+  `python web/make_web_data.py` to rebuild `web/practice_data.js`.
 - The kit lives in [github.com/liamlts/eit-scan-kit](https://github.com/liamlts/eit-scan-kit). What is on
   `main` is what `Update kit` installs. It can only download while the repository is public; while it is
   private, hand out zips and use `--zip`. `kit_version.txt` (written by the updater) says which commit a
