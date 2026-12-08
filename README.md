@@ -11,6 +11,7 @@ double-click scripts to install and start it all. No typing Python commands.
 | `Start EIT scan` | opens the scan window |
 | `Start Arduino relay` | only when the Arduino is on a different computer from the scope (see below) |
 | `Check setup.bat` | the setup check without the window (Windows) |
+| `Update kit` | gets the latest version from GitHub; keeps your scans and your setup |
 | `app/` | the programs (`eit_scan_gui.py` is the window) |
 | `arduino/eit_mux/` | the Arduino sketch for the multiplexers |
 | `data/` | your frames go here, one folder per session |
@@ -41,6 +42,16 @@ or NI-VISA: the setup installs the USB driver (pyusb and libusb-package) along w
 needs the Windows computer, because NI's GPIB driver doesn't run on current macOS.
 
 Copy the whole `EIT_scan_kit` folder if you move it. Don't run it from a USB stick.
+
+## Getting the latest version
+
+Double-click `Update kit`. It downloads the newest kit from
+[github.com/liamlts/eit-scan-kit](https://github.com/liamlts/eit-scan-kit) and puts it over this folder.
+Your scans (`data/`) and the installed packages (`.venv`) stay as they are; if the package list changed,
+it installs the new ones. No need to download a new zip or run Setup again.
+
+If the computer can't reach GitHub, get the kit zip from your TA and run
+`python app/update_kit.py --zip <the zip>` in this folder.
 
 ## Before every session: the wiring
 
@@ -147,3 +158,7 @@ the screen it moves to the next V/div up and takes the reading again (both show 
 - `python app/eit_scan.py --selftest` tests the engine on the simulated tank and test ring.
 - `python app/check_setup.py --hardware` (or `--practice`) runs the setup checks in a terminal.
 - `app/eit_acquire.py` still works from the command line, as before.
+- The kit lives in [github.com/liamlts/eit-scan-kit](https://github.com/liamlts/eit-scan-kit). What is on
+  `main` is what `Update kit` installs. It can only download while the repository is public; while it is
+  private, hand out zips and use `--zip`. `kit_version.txt` (written by the updater) says which commit a
+  copy has.
