@@ -9,3 +9,5 @@ __pycache__/
 .DS_Store
 *.tmp
 kit_version.txt
+# figure previews (made by docs/site/make_figures.py)
+*_preview.png

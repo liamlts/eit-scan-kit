@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EIT scan kit</title>
+<meta name="description" content="Electrical impedance tomography of a gel tank with eight electrodes, an oscilloscope and an Arduino. Practice in the browser, then scan for real.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="./">EIT scan kit</a>
+    <nav>
+      <a href="web/">Practice</a>
+      <a href="#start">Get started</a>
+      <a href="#how">How it works</a>
+      <a href="#docs">Documentation</a>
+      <a href="https://github.com/liamlts/eit-scan-kit">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Electronics lab &middot; impedance tomography</p>
+      <h1>See inside a tank of gel with eight electrodes on its wall.</h1>
+      <p class="lede">The kit passes a small current around a 100&nbsp;mm gel tank, reads 40 voltages per frame
+        with an oscilloscope, and turns them into an image of what changed inside. Practice in the browser first;
+        the same steps then run the real hardware.</p>
+      <div class="cta">
+        <a class="btn primary" href="web/">Try it in your browser</a>
+        <a class="btn" href="https://github.com/liamlts/eit-scan-kit/archive/refs/heads/main.zip">Download the kit (.zip)</a>
+      </div>
+      <p class="meta">Windows and macOS &middot; Python 3 &middot; Tektronix TBS&nbsp;1052B or TDS&nbsp;3052B &middot;
+        Arduino Uno &middot; MIT licence</p>
+    </div>
+    <figure>
+      <div class="panel"><a href="fig_water.png" title="Open the figure full size"><img src="fig_water.png" width="1561" height="783"
+        alt="(a) A disc with eight electrodes; a blue region fills the centre well. (b) The 40 readings of the baseline and of the water set."></a></div>
+      <figcaption><b>Figure 1.</b> (a) The image of plain water in the centre well (r&nbsp;20&nbsp;mm) against a
+        uniform gel baseline, five frames each, from the kit's simulated tank. Blue is less conductive; the cross
+        is where the kit places the object. (b) The 40 readings of each set and the model of a uniform tank (open
+        circles). The error bars, one standard error, are smaller than the points.</figcaption>
+    </figure>
+  </section>
+
+  <section id="start">
+    <h2>Get started</h2>
+    <p class="sub">Do the practice once before the lab. In the lab, the scan window's blue bar always says what
+      to do next.</p>
+    <ol class="steps">
+      <li><span class="n">1</span><h3>Practice</h3>
+        <p>Open the practice page. Scan the tank five times, use that as the baseline, put water in the well and
+          scan again. About ten minutes; nothing to install.</p>
+        <a class="more" href="web/">Open the practice page &rarr;</a></li>
+      <li><span class="n">2</span><h3>Install</h3>
+        <p>Download the kit, unzip it and double-click <code>Setup (run once)</code>. On Windows, install
+          Python&nbsp;3 from python.org first. <code>Update kit</code> keeps it current.</p>
+        <a class="more" href="https://github.com/liamlts/eit-scan-kit#first-time-on-a-computer">Install steps &rarr;</a></li>
+      <li><span class="n">3</span><h3>Check, then scan</h3>
+        <p>Wire the tank, double-click <code>Start EIT scan</code> and press <em>Run all</em> on the Setup check
+          tab. When every line passes, take a baseline and start imaging.</p>
+        <a class="more" href="https://github.com/liamlts/eit-scan-kit#a-real-session">A real session &rarr;</a></li>
+    </ol>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <p class="sub">Adjacent drive, adjacent measurement, and a one-step difference image.</p>
+    <div class="two">
+      <div>
+        <p>Eight electrodes sit evenly round the wall of the tank. A 10&nbsp;kHz sine current of 0.5&nbsp;mA
+          goes in at one electrode and out at its neighbour. The voltage is read across each of the five
+          neighbouring pairs that don't touch the drive. Moving the drive round all eight pairs gives
+          8&nbsp;&times;&nbsp;5&nbsp;=&nbsp;40 readings per frame; swapping drive and measurement gives the same
+          reading, so 20 are independent, and the other 20 check the wiring.</p>
+        <p>An Arduino sets four CD4051B multiplexers to pick the pairs. The oscilloscope records the drive current
+          across a 100&nbsp;&Omega; resistor (TP2) and the amplified voltage (TP4, gain 242); a sine fit to each
+          record gives one reading, <i>V</i>/<i>I</i>.</p>
+        <p>The image compares frames of the tank with something in it to frames of a baseline. The change in
+          conductivity of each of 1874 triangles of the tank comes from one linear solve:</p>
+        <div class="eq">&Delta;&sigma; = <i>W</i><sup>&minus;1</sup><i>S</i><sup>T</sup>(<i>S W</i><sup>&minus;1</sup><i>S</i><sup>T</sup> + &lambda;<i>I</i>)<sup>&minus;1</sup> <i>y</i>
+          <span class="where"><i>y</i> = (<i>V</i> &minus; <i>V</i><sub>0</sub>)/<i>V</i><sub>0</sub>, the 40 relative changes;
+          <i>S</i>, how much each reading changes with each triangle, from a 2D finite-element model;
+          <i>W</i> = diag(<i>S</i><sup>T</sup><i>S</i>); &lambda; = 5.6.</span></div>
+      </div>
+      <figure>
+        <div class="panel">
+          <svg viewBox="0 0 420 330" role="img" aria-label="Tank with eight electrodes; current between E1 and E2, voltage measured between E3 and E4">
+            <defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#5b8fd6"/></marker></defs>
+            <circle cx="200" cy="190" r="110" fill="#f4f6f9" stroke="#444" stroke-width="1.4"/>
+            <circle cx="200" cy="190" r="40" fill="none" stroke="#8a94a6" stroke-width="1" stroke-dasharray="4 3"/>
+            <g fill="none" stroke="#5b8fd6" stroke-width="1.1" opacity="0.85">
+              <path d="M203,84 Q214,104 271,113" marker-end="url(#ar)"/>
+              <path d="M201,86 Q222,138 273,118" marker-end="url(#ar)"/>
+              <path d="M199,88 Q225,175 275,122" marker-end="url(#ar)"/>
+            </g>
+            <g fill="#222">
+              <rect x="117.2" y="262.8" width="10" height="10"/><rect x="85" y="185" width="10" height="10"/>
+              <rect x="117.2" y="107.2" width="10" height="10"/><rect x="195" y="295" width="10" height="10"/>
+            </g>
+            <rect x="195" y="75" width="10" height="10" fill="#1f4e9c"/><rect x="272.8" y="107.2" width="10" height="10" fill="#1f4e9c"/>
+            <rect x="305" y="185" width="10" height="10" fill="#e07b39"/><rect x="272.8" y="262.8" width="10" height="10" fill="#e07b39"/>
+            <g stroke="#1f4e9c" stroke-width="1.4" fill="none">
+              <polyline points="200,75 200,36 248,36"/><polyline points="278,36 304,36 304,112 283,112"/>
+              <circle cx="263" cy="36" r="15" fill="#fff"/>
+              <path d="M255,36 q4,-7 8,0 t8,0"/>
+            </g>
+            <g stroke="#e07b39" stroke-width="1.4" fill="none">
+              <polyline points="315,190 364,190 364,213"/><polyline points="283,268 364,268 364,243"/>
+              <circle cx="364" cy="228" r="15" fill="#fff"/>
+            </g>
+            <text x="364" y="233" text-anchor="middle" font="600 14px sans-serif" font-family="Georgia, serif" font-style="italic" font-size="15" fill="#e07b39">V</text>
+            <g font-family="-apple-system, Segoe UI, Arial, sans-serif" font-size="13" fill="#1d2433" text-anchor="middle">
+              <text x="185" y="66">E1</text><text x="301" y="136">E2</text><text x="322" y="214">E3</text>
+              <text x="268" y="292">E4</text><text x="200" y="324">E5</text><text x="108" y="292">E6</text>
+              <text x="70" y="194">E7</text><text x="108" y="102">E8</text>
+              <text x="263" y="16" fill="#1f4e9c">0.5 mA, 10 kHz</text>
+              <text x="200" y="194" fill="#5b6577" font-size="11.5">centre well</text>
+            </g>
+          </svg>
+        </div>
+        <figcaption><b>Figure 2.</b> One reading: current between E1 and E2, voltage between E3 and E4. The
+          measurement then steps round to E4&ndash;E5, &hellip;, E7&ndash;E8, and the drive moves on to E2&ndash;E3.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="checks">
+    <h2>What counts as good data</h2>
+    <p class="sub">The scan window checks every frame against these limits and turns a line red when one fails.
+      They are the same in the practice page.</p>
+    <table>
+      <tr><th>Check</th><th>Limit</th><th>If it fails</th></tr>
+      <tr><td>Frame-to-frame spread</td><td class="num">&le; 1 %</td><td>Let the gel settle, keep the leads still, push the electrodes in.</td></tr>
+      <tr><td>Reciprocity</td><td class="num">&le; 2 %</td><td>Drive A, measure B should equal the reverse. If not, the amplifier isn't measuring the difference.</td></tr>
+      <tr><td>Drive current</td><td class="num">0.5 mA &plusmn; 30 %</td><td>Generator amplitude and High&nbsp;Z, the 10&nbsp;k&Omega; drive resistor, CH1 clipped on the screen.</td></tr>
+      <tr><td>TP4 distortion</td><td class="num">&le; 5 %</td><td>The amplifier clips or slews (the 741 triangle): check the supplies and the gain.</td></tr>
+      <tr><td>Image signal / noise</td><td class="num">&ge; 5</td><td>The image is mostly noise: more frames, or a bigger change.</td></tr>
+    </table>
+  </section>
+
+  <section id="docs">
+    <h2>Documentation</h2>
+    <p class="sub">Everything is also in the kit folder.</p>
+    <div class="docs">
+      <a class="doc" href="https://github.com/liamlts/eit-scan-kit#readme"><b>Manual</b><span>Install, wiring, a real session, the checks, troubleshooting.</span></a>
+      <a class="doc" href="docs/HOW_TO_SCAN.pdf"><b>Printable guide (PDF)</b><span>The manual on paper, for the bench.</span></a>
+      <a class="doc" href="https://github.com/liamlts/eit-scan-kit/blob/main/docs/TWO_LAPTOPS.md"><b>Arduino on a second computer</b><span>The relay window, for when the scope and the Arduino can't share a computer.</span></a>
+      <a class="doc" href="https://github.com/liamlts/eit-scan-kit"><b>Source code</b><span>Python and the Arduino sketch, on GitHub.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>EIT scan kit &middot; MIT licence</span>
+    <a href="https://github.com/liamlts/eit-scan-kit">github.com/liamlts/eit-scan-kit</a>
+    <span class="right">Version __VERSION__</span>
+  </div>
+</footer>
+</body>
+</html>
