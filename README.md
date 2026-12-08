@@ -1,9 +1,22 @@
 # EIT scan kit
 
-Everything for taking EIT data in one folder: the scan window, a setup check, the Arduino sketch, and
-double-click scripts to install and start it all. No typing Python commands.
+Electrical impedance tomography of a 100 mm gel tank, with eight electrodes, an oscilloscope and an
+Arduino. This folder has everything for taking the data: the scan window, a setup check, the Arduino
+sketch, and double-click scripts to install and start it all. No typing Python commands.
 
-![The scan window](docs/scan_window.png)
+**Website:** [liamlts.github.io/eit-scan-kit](https://liamlts.github.io/eit-scan-kit/), with the
+[practice page](https://liamlts.github.io/eit-scan-kit/web/) (runs in a browser, nothing to install) and this
+manual as a [PDF](https://liamlts.github.io/eit-scan-kit/docs/HOW_TO_SCAN.pdf).
+
+![The scan window: plain water in the centre well against a gel baseline](docs/scan_window.png)
+
+## Quick start
+
+1. **Practice** on the [practice page](https://liamlts.github.io/eit-scan-kit/web/), or in the scan window
+   with "Practice: simulated tank".
+2. **Install:** double-click `Setup (run once)`. On Windows, install Python 3 first (below).
+3. **Check, then scan:** wire the tank, open `Start EIT scan`, press **Run all** on the Setup check tab, and
+   follow the blue bar above the plots.
 
 | In this folder | What it's for |
 |---|---|
@@ -15,7 +28,7 @@ double-click scripts to install and start it all. No typing Python commands.
 | `app/` | the programs (`eit_scan_gui.py` is the window) |
 | `arduino/eit_mux/` | the Arduino sketch for the multiplexers |
 | `data/` | your frames go here, one folder per session |
-| `docs/` | `TWO_LAPTOPS.md` and pictures |
+| `docs/` | this manual as a PDF, `TWO_LAPTOPS.md`, the pictures, and the website (`site/`) |
 
 Each script comes as `.bat` (Windows) and `.command` (Mac).
 
@@ -43,15 +56,25 @@ needs the Windows computer, because NI's GPIB driver doesn't run on current macO
 
 Copy the whole `EIT_scan_kit` folder if you move it. Don't run it from a USB stick.
 
-## Getting the latest version
+## Practice first (no hardware)
 
-Double-click `Update kit`. It downloads the newest kit from
-[github.com/liamlts/eit-scan-kit](https://github.com/liamlts/eit-scan-kit) and puts it over this folder.
-Your scans (`data/`) and the installed packages (`.venv`) stay as they are; if the package list changed,
-it installs the new ones. No need to download a new zip or run Setup again.
+The [practice page](https://liamlts.github.io/eit-scan-kit/web/) runs the same practice in a web browser,
+with nothing to install (or double-click `web/index.html` in this folder: it works offline too). It has
+the simulated tank only. Frames stay in the page until you close it; "Download frames (CSV)" saves them.
 
-If the computer can't reach GitHub, get the kit zip from your TA and run
-`python app/update_kit.py --zip <the zip>` in this folder.
+In the scan window:
+
+1. `Start EIT scan`. Pick "Practice: simulated tank", press Connect.
+2. Label `baseline`, press Repeat (5 times). Watch the readings come in, and the spread between frames.
+3. Press "Use this set as baseline".
+4. Under Simulated tank pick "plain water in the centre well", label it `water`, press Repeat. The image
+   builds up during each frame, and the frames are averaged.
+5. Try "uniform gel (no object)" with the label `nothing`. Signal / noise stays near 1. That's what a
+   picture of nothing looks like.
+
+"Practice: test ring" runs exactly the code the real hardware uses, with a simulated scope and Arduino.
+
+The blue bar above the plots always says what to do next.
 
 ## Before every session: the wiring
 
@@ -80,24 +103,7 @@ address. Both computers must be on the same network. Campus Wi-Fi often blocks t
 The relay window also says when that computer's charger is plugged in (that brings back the noise on CH2),
 and keeps the computer from sleeping while the relay runs. Details are in `docs/TWO_LAPTOPS.md`.
 
-## Practice first (no hardware)
-
-1. `Start EIT scan`. Pick "Practice: simulated tank", press Connect.
-2. Label `baseline`, press Repeat (5 times). Watch the readings come in, and the spread between frames.
-3. Press "Use this set as baseline".
-4. Under Simulated tank pick "plain water in the centre well", label it `water`, press Repeat. The image
-   builds up during each frame, and the frames are averaged.
-5. Try "uniform gel (no object)" with the label `nothing`. Signal / noise stays near 1. That's what a
-   picture of nothing looks like.
-
-"Practice: test ring" runs exactly the code the real hardware uses, with a simulated scope and Arduino.
-
-The blue bar above the plots always says what to do next.
-
-The same practice also runs in a web browser, with nothing to install: go to
-[liamlts.github.io/eit-scan-kit/web](https://liamlts.github.io/eit-scan-kit/web/), or double-click
-`web/index.html` in this folder (works offline). It has the simulated tank only. Frames stay in the page until you close it;
-"Download frames (CSV)" saves them.
+![The relay window, running](docs/relay_window.png)
 
 ## A real session
 
@@ -149,6 +155,16 @@ the screen it moves to the next V/div up and takes the reading again (both show 
 | Copied the kit with its `.venv` from another computer | just run `Setup (run once)` again; it rebuilds `.venv` |
 | The window closed by itself | details are in `data/error_log.txt`; send that file |
 
+## Getting the latest version
+
+Double-click `Update kit`. It downloads the newest kit from
+[github.com/liamlts/eit-scan-kit](https://github.com/liamlts/eit-scan-kit) and puts it over this folder.
+Your scans (`data/`) and the installed packages (`.venv`) stay as they are; if the package list changed,
+it installs the new ones. No need to download a new zip or run Setup again.
+
+If the computer can't reach GitHub, get the kit zip from your TA and run
+`python app/update_kit.py --zip <the zip>` in this folder.
+
 ## Files
 
 - Frames: `data/<session>/<label>_01.csv`, `_02.csv`, ... in the format `eit_image.py` reads, plus
@@ -164,10 +180,14 @@ the screen it moves to the next V/div up and takes the reading again (both show 
 - `python app/eit_scan.py --selftest` tests the engine on the simulated tank and test ring.
 - `python app/check_setup.py --hardware` (or `--practice`) runs the setup checks in a terminal.
 - `app/eit_acquire.py` still works from the command line, as before.
+- The website is `docs/site/`: the front page, `make_figures.py` (its Figure 1, from the kit's own
+  code) and `build.sh`, which puts the front page, `web/` and the PDF together. GitHub runs it on every
+  push to `main` (`.github/workflows/pages.yml`). `sh docs/make_pdf.sh` rebuilds `docs/HOW_TO_SCAN.pdf`
+  from this README; run it after changing the README.
 - `web/` is the browser practice page. Its maths (`web/eit_core.js`) is a copy of the image and checks
   code in `app/`, so change the two together. After changing the tank model, the mesh or `CHECKS`, run
   `python web/make_web_data.py` to rebuild `web/practice_data.js`.
 - The kit lives in [github.com/liamlts/eit-scan-kit](https://github.com/liamlts/eit-scan-kit). What is on
-  `main` is what `Update kit` installs, and what GitHub Pages serves (the practice page). The repository is
+  `main` is what `Update kit` installs, and what the website shows. The repository is
   public; without internet, hand out zips and use `--zip`. `kit_version.txt` (written by the updater) says which commit a
   copy has.

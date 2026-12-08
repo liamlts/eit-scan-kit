@@ -1,55 +1,69 @@
-# Taking frames with two laptops
+# The Arduino on a second computer
 
-> With the scan kit you don't need the commands below. On the Arduino's computer double-click
-> `Start Arduino relay` (it does step 3 for you); on the scope's computer open the scan window, pick
-> "Arduino on relay" and type the address it printed. The programs are in the kit's `app/` folder, so
-> run the commands below from there if you need them.
+Plugging the Arduino and the scope into the same computer joins the Arduino's ground to the scope's ground
+through it, and CH2 goes flat or noisy. A USB isolator (ADuM4160 type) between the Arduino and the computer
+fixes that, and then one computer is enough. Without one, put the Arduino on a second computer, on battery.
+That computer runs the **relay window**, which passes the multiplexer settings to the scan window over the
+network. Nothing else runs there.
 
-The TDS 3052B talks over GPIB through the NI GPIB-USB-HS. NI's driver doesn't run on current macOS, so the
-scope goes on the Windows laptop. The Arduino goes on the Mac. The two talk over Wi-Fi: no cable between them,
-so no ground loop through a computer (that loop was the CH2 spikes).
+![The relay window, running](relay_window.png)
 
-## Mac (Arduino)
+## Once, on the Arduino's computer (about 15 minutes, needs internet)
 
-1. Unplug the Mac's charger. It is on the Arduino side, so it must not be tied to mains ground.
-2. Close the Arduino IDE's Serial Monitor.
-3. In Terminal, in this folder:
+1. **Get the kit.** Download it from [liamlts.github.io/eit-scan-kit](https://liamlts.github.io/eit-scan-kit/)
+   (or copy the zip your TA gives you) into a folder OneDrive or iCloud doesn't sync, for example
+   `C:\Users\<you>\EIT_scan_kit`. Unzip it (on Windows: right-click, **Extract All**) and use the unzipped
+   folder from then on. The scripts don't work from inside the zip window.
+2. **Windows: install Python 3** from [python.org/downloads](https://www.python.org/downloads/). In the
+   installer tick **"Add python.exe to PATH"**, keep **"tcl/tk and IDLE"** ticked, and untick "Use admin
+   privileges" if you see it. On a Mac there's nothing to install.
+3. **Plug in the Arduino.** The sketch is already on it, so don't upload anything.
+4. **Run the setup:** double-click `Setup (run once)` and wait for "Setup finished". Every line should say
+   PASS, except "VISA (scope driver)", which says WARN here. That's expected: the scope isn't on this
+   computer.
 
-       caffeinate -i /usr/bin/python3 mux_relay.py --port /dev/cu.usbmodem144301
+## Every session
 
-   Use `/usr/bin/python3` (Apple's Python): the Mac firewall lets it accept connections. Under Homebrew's
-   `python3` the firewall cuts every connection from the Windows laptop (WinError 10053 there).
+On the Arduino's computer:
 
-   (`caffeinate` keeps the Mac awake. The port name changes if the Arduino goes in another USB socket:
-   `ls /dev/cu.usbmodem*`; ignore `usbmodemSN234567892`, which isn't the Arduino.)
-4. If macOS asks whether Python may accept incoming connections, click Allow.
-5. Note the address it prints, e.g. `--relay 192.168.1.20:5050`.
+1. **Unplug the charger** and stay on battery for the whole session. With the charger in, CH2 gets noisy.
+2. **Close the Arduino IDE** if it's open. Its Serial Monitor holds the port.
+3. **Join the same network as the scope's computer.** Campus Wi-Fi often blocks computers from talking to
+   each other; a phone hotspot works.
+4. Double-click **`Start Arduino relay`**. The first time, Windows Firewall asks about Python: tick
+   **Private** and **Public** networks, then **Allow**. A Mac asks whether Python may accept incoming
+   connections: **Allow**.
+5. The window finds the Arduino by itself. When the badge says **RUNNING**, the big address (like
+   `10.0.0.5:5050`) is what the scan window needs; **Copy** copies it. The Power line should be green (on
+   battery). Leave the window open until the scan is done: closing it stops the relay. While it runs, the
+   computer doesn't go to sleep.
 
-## Windows laptop (scope), once
+On the scope's computer: open `Start EIT scan`, pick **Real hardware** and **"Arduino on relay"**, type the
+address and press **Connect**.
 
-1. Install Python 3 from python.org (tick "Add python.exe to PATH"), then in a terminal:
+## If something goes wrong
 
-       python -m pip install numpy pyvisa
+| What you see | What to do |
+|:--|:--|
+| Setup says "Python 3.9 or newer was not found" | Reinstall Python with "Add python.exe to PATH" ticked, then run Setup again. |
+| "No Arduino on USB" | Try another cable (some only charge) and another USB port, then press **Find**. On Windows, if Device Manager shows no COM port for it, install the Arduino IDE, which adds the driver for clone boards. |
+| "2 serial ports" (or more) | Pick the Arduino in the list next to Find (unplug it and press Find to see which one goes away), then press **Start relay**. |
+| "Network port 5050 is already in use" | Another relay is already open on this computer. Close it, then press **Start relay**. |
+| The Power line is red | Unplug the charger. |
+| "answered '…', not 'eit_mux …'" | The board has a different sketch on it. Don't change it yourself; tell the TA. |
+| The scan window can't reach the relay | Both computers on the same network? If campus Wi-Fi blocks it, put both on a phone hotspot and start the relay again: the address changes. |
+| You clicked away the firewall prompt | Windows: Windows Security, Firewall & network protection, "Allow an app through firewall": tick Private and Public for python.exe. Mac: System Settings, Network, Firewall, Options: allow Python. |
+| CH2 noisy or spiky | Check both chargers are out (this computer and the scope's). |
+| The Arduino got unplugged mid-scan | Plug it back into the same USB port: the relay finds it again by itself. In a different port it gets a new name: press Stop, Find, Start relay. |
 
-2. Install NI-VISA and NI-488.2 from ni.com (free, through NI Package Manager). Restart.
-3. GPIB-USB-HS into a USB port, GPIB cable to the back of the scope.
-4. On the scope: Utility → System: I/O → GPIB → set Talk/Listen and note the address (e.g. 1).
-5. NI MAX → Devices and Interfaces → GPIB0 → Scan for Instruments. The TDS should show up.
-6. Copy the whole `acquire` folder to the laptop. Frames go in a `data` folder next to it.
+## Without the window
 
-## Every session, on Windows
+If the window can't open (a Python without tkinter), `Start Arduino relay` falls back to a text relay by
+itself. To start that by hand, from the kit folder:
 
-    python eit_acquire.py check --relay 192.168.1.20:5050
-    python eit_acquire.py frame S2_ring/ring.csv --ring --relay 192.168.1.20:5050
+    python app/mux_relay.py --port COM5                                        (Windows)
+    caffeinate -i /usr/bin/python3 app/mux_relay.py --port /dev/cu.usbmodem1101   (Mac)
 
-Use the address the Mac printed. If the scope isn't found by itself, add `--resource GPIB0::1::INSTR` (with your
-address). Run `setup` only if you want the script to set the scope (CH2 position 0 is the one setting that
-must change from before: at −2 div the bottom of TP4 was clipped).
-
-## If something fails
-
-- "Can't reach mux_relay.py": both laptops must be on the same Wi-Fi. Campus Wi-Fi often blocks laptops from
-  talking to each other; then put both on a phone hotspot.
-- CH2 spiky again: check the Mac's charger is out. If it still is, try the Windows laptop on battery too.
-- The TDS commands were tested only against a simulated scope. If `check` or `frame` stops with a scope
-  error, copy the whole message.
+It prints the address to type into the scan window. On a Mac use `/usr/bin/python3` (Apple's Python): the
+Mac firewall lets it accept connections, and `caffeinate` keeps the Mac awake. `ls /dev/cu.usbmodem*` lists
+the Arduino's port.
