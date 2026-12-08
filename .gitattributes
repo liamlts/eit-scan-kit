@@ -1,0 +1,5 @@
+# Windows double-click scripts need CRLF; Mac ones need LF
+*.bat text eol=crlf
+*.command text eol=lf
+*.pdf binary
+*.png binary

@@ -1,0 +1,10 @@
+# made on each computer by 'Setup (run once)'
+.venv/
+# scans, settings and logs stay on the computer that took them
+data/
+# caches
+__pycache__/
+*.pyc
+.ruff_cache/
+.DS_Store
+*.tmp

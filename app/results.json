@@ -1,0 +1,242 @@
+{
+  "parameters": {
+    "R_mm": 50.0,
+    "H_mm": 25.0,
+    "sigma_bg": 0.38,
+    "I_peak_mA": 0.5,
+    "electrode_width_mm": 5.0,
+    "well_radius_mm": 10.0
+  },
+  "uniform": {
+    "V0_min_mV": 2.6502950163485393,
+    "V0_max_mV": 5.780250422602954,
+    "Z_drive_ohm": 220.57539153721433,
+    "V_drive_mV": 110.28769576860716,
+    "fem_vs_point_analytic_median_pct": 0.14315385974678074,
+    "fem_vs_point_analytic_max_pct": 0.4720655944160712,
+    "solver_reciprocity_max": 7.037611548391957e-15
+  },
+  "inclusions": {
+    "insulating_A": {
+      "max_rel_change_pct": 29.251879458137726,
+      "max_abs_change_uV": 775.3747070267938,
+      "n_channels_above_1pct": 24
+    },
+    "insulating_B": {
+      "max_rel_change_pct": 45.599143477734316,
+      "max_abs_change_uV": 2635.169060975848,
+      "n_channels_above_1pct": 40
+    },
+    "insulating_C": {
+      "max_rel_change_pct": 55.34145202569369,
+      "max_abs_change_uV": 3198.518980674644,
+      "n_channels_above_1pct": 40
+    },
+    "conductive_A": {
+      "max_rel_change_pct": 14.154584476385887,
+      "max_abs_change_uV": 375.19321817152075,
+      "n_channels_above_1pct": 24
+    },
+    "conductive_B": {
+      "max_rel_change_pct": 20.35585520667812,
+      "max_abs_change_uV": 1176.3624436615742,
+      "n_channels_above_1pct": 36
+    },
+    "conductive_C": {
+      "max_rel_change_pct": 23.49999583119626,
+      "max_abs_change_uV": 1358.015627985547,
+      "n_channels_above_1pct": 38
+    },
+    "resistive_A": {
+      "max_rel_change_pct": 14.08910278503106,
+      "max_abs_change_uV": 373.4212332318574,
+      "n_channels_above_1pct": 24
+    },
+    "resistive_B": {
+      "max_rel_change_pct": 21.59603865982499,
+      "max_abs_change_uV": 1248.0324974480582,
+      "n_channels_above_1pct": 36
+    },
+    "resistive_C": {
+      "max_rel_change_pct": 25.74130970969421,
+      "max_abs_change_uV": 1487.7467916030778,
+      "n_channels_above_1pct": 38
+    }
+  },
+  "model_mismatch": {
+    "electrode_sd_mm": 1.5,
+    "noise_pct": 0.1,
+    "n_trials": 5,
+    "lambda_ideal": 3.1622776601683795,
+    "loc_error_pct_lambda_ideal": {
+      "insulating_A": {
+        "mean": 1.4401716423540498,
+        "max": 2.377277965625966
+      },
+      "insulating_B": {
+        "mean": 29.86602902266067,
+        "max": 71.95280823040525
+      },
+      "insulating_C": {
+        "mean": 1.7698378498012295,
+        "max": 2.051834233262932
+      },
+      "conductive_A": {
+        "mean": 1.24559823671438,
+        "max": 2.154081267004002
+      },
+      "conductive_B": {
+        "mean": 30.119418362360197,
+        "max": 71.95280823040525
+      },
+      "conductive_C": {
+        "mean": 1.8907146405123747,
+        "max": 2.3398025220704715
+      }
+    },
+    "lambda_robust": 5.623413251903491,
+    "loc_error_pct_lambda_robust": {
+      "insulating_A": {
+        "mean": 1.197462673468107,
+        "max": 1.764175160597154
+      },
+      "insulating_B": {
+        "mean": 2.04441204674856,
+        "max": 3.1086565502668186
+      },
+      "insulating_C": {
+        "mean": 2.016486010118964,
+        "max": 2.3398025220704715
+      },
+      "conductive_A": {
+        "mean": 1.1866943592482118,
+        "max": 1.994398902136213
+      },
+      "conductive_B": {
+        "mean": 2.395923637707103,
+        "max": 3.530689162056281
+      },
+      "conductive_C": {
+        "mean": 2.6936328249531365,
+        "max": 3.6564005161485182
+      }
+    }
+  },
+  "reconstruction": {
+    "lambda_noser": 5.623413251903491,
+    "chosen_by": "worst case over electrode-misplacement trials",
+    "loc_error_pct_at_0p1pct_noise": {
+      "insulating_A": {
+        "mean": 0.016861425755865057,
+        "std": 0.05092348986749949,
+        "sign_correct": true
+      },
+      "insulating_B": {
+        "mean": 1.2539753869391044,
+        "std": 0.09072524132213033,
+        "sign_correct": true
+      },
+      "insulating_C": {
+        "mean": 1.9366335774184964,
+        "std": 0.06658469100217157,
+        "sign_correct": true
+      },
+      "conductive_A": {
+        "mean": 0.3010904082383535,
+        "std": 0.2686037332073347,
+        "sign_correct": true
+      },
+      "conductive_B": {
+        "mean": 1.7476915498443386,
+        "std": 0.27535252769778373,
+        "sign_correct": true
+      },
+      "conductive_C": {
+        "mean": 1.9296281872044634,
+        "std": 0.08183089172559962,
+        "sign_correct": true
+      },
+      "resistive_A": {
+        "mean": 0.1604060915358732,
+        "std": 0.23429409113122981,
+        "sign_correct": true
+      },
+      "resistive_B": {
+        "mean": 1.3929591367863015,
+        "std": 0.24849555452019878,
+        "sign_correct": true
+      },
+      "resistive_C": {
+        "mean": 1.9227189463148393,
+        "std": 0.039714912932291034,
+        "sign_correct": true
+      }
+    }
+  },
+  "noise_sweep_lambda": {
+    "0.01%": 5.623413251903491,
+    "0.03%": 5.623413251903491,
+    "0.1%": 5.623413251903491,
+    "0.3%": 5.623413251903491,
+    "1%": 10.0,
+    "3%": 31.622776601683793
+  },
+  "noise_sweep": {
+    "insulating_A": {
+      "0.01%": 0.007405171083764055,
+      "0.03%": 0.007405171083764055,
+      "0.1%": 0.025106522961446772,
+      "0.3%": 0.4070771349584766,
+      "1%": 13.81678117943026,
+      "3%": 28.447584311093006
+    },
+    "insulating_B": {
+      "0.01%": 1.318021403667696,
+      "0.03%": 1.2900875099849196,
+      "0.1%": 1.254289854333247,
+      "0.3%": 1.327245237062682,
+      "1%": 2.1103376026248717,
+      "3%": 4.054250479891013
+    },
+    "insulating_C": {
+      "0.01%": 1.9825637032584789,
+      "0.03%": 1.9674353412245005,
+      "0.1%": 1.9241852891493574,
+      "0.3%": 1.9148627547228594,
+      "1%": 3.297987563861408,
+      "3%": 6.417770532355088
+    },
+    "conductive_A": {
+      "0.01%": 0.007405171083764055,
+      "0.03%": 0.034147774152804816,
+      "0.1%": 0.3449912190941957,
+      "0.3%": 1.0544197883062822,
+      "1%": 16.98760328586403,
+      "3%": 22.675458476098164
+    },
+    "conductive_B": {
+      "0.01%": 1.693214660272518,
+      "0.03%": 1.6906358105254138,
+      "0.1%": 1.8275020281112238,
+      "0.3%": 1.8230578944077473,
+      "1%": 2.266619236433193,
+      "3%": 4.32226655078316
+    },
+    "conductive_C": {
+      "0.01%": 1.8953311037224707,
+      "0.03%": 1.8953311037224707,
+      "0.1%": 1.92110809742791,
+      "0.3%": 2.04985768366151,
+      "1%": 3.727494332957631,
+      "3%": 11.708201374989576
+    }
+  },
+  "spice": {
+    "min_branch_ohm": 477.1445420483154,
+    "any_negative_branch": false,
+    "fem_E1E2_drive_E4E5_uV_uniform": -3148.835061396589,
+    "fem_E1E2_drive_E4E5_uV_rodB": -4359.108070293814,
+    "fem_E1E2_drive_E3E4_uV_uniform": -5780.250422602954,
+    "fem_E1E2_drive_E3E4_uV_rodB": -8404.361930689369
+  }
+}
