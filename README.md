@@ -137,7 +137,7 @@ the screen it moves to the next V/div up and takes the reading again (both show 
 |---|---|
 | "No Tektronix scope found" | scope on and finished starting; USB in the square port on the back; OpenChoice Desktop closed. In the setup check, Windows: the VISA line names TekVISA (if it says no VISA works with this Python, follow the advice under it); Mac: "USB for the scope" is PASS. TDS over GPIB: type `GPIB0::1::INSTR` (with your address) as the VISA name |
 | "The Arduino didn't answer" | close the Arduino IDE's Serial Monitor; check the port; unplug and replug it |
-| "Can't reach mux_relay.py" | same network on both computers; try a phone hotspot |
+| "Can't reach the Arduino relay" | relay window open on the other computer? same network on both; try a phone hotspot |
 | CH2 flat or spiky | ground loop: USB isolator, or the relay, and the charger out |
 | Image is only noise | more frames in both sets, a bigger change, and check the reading noise |
 | Setup: pip fails with a path that is too long | move the kit to `C:\EIT_scan_kit` and run Setup again |

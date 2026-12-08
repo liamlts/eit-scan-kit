@@ -478,7 +478,7 @@ class TcpLine:
             )
         except OSError as e:
             sys.exit(
-                f"Can't reach mux_relay.py at {address} ({e}). Is it running on the Arduino's computer, are both "
+                f"Can't reach the Arduino relay at {address} ({e}). Is the relay window open on the Arduino's computer, are both "
                 "computers on the same network, and did that computer allow incoming connections?"
             )
         self.buf = b""

@@ -56,12 +56,14 @@ def style_app(root):
         ],
         foreground=[("disabled", "#a3abb8")],
     )
+    # same font as a plain button: the scan window moves the blue from button to button (the next
+    # step), and a bold font would change the button's width each time
     st.configure(
         "Accent.TButton",
         background=ACCENT,
         foreground="white",
         bordercolor=ACCENT_D,
-        font=FB,
+        font=F,
     )
     st.map(
         "Accent.TButton",

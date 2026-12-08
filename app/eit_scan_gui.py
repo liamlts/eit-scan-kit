@@ -64,6 +64,7 @@ except ImportError as e:
 
 # ---------------------------------------------------------------- look
 from ui_style import (  # noqa: E402
+    BORDER,
     CARD,
     FG,
     MUTED,
@@ -86,7 +87,9 @@ from ui_style import (  # noqa: E402
     style_app,
 )
 
-C_AVG, C_NOW, C_EXP = ACCENT, WARN, "0.45"
+# the frame coming in, and the model pattern; a set's average takes the colour of its label (as in the
+# history panel, so a label has one colour everywhere)
+C_NOW, C_EXP = "#111111", "0.45"
 LABEL_COLORS = [
     "#1f4e9c",
     "#e07b39",
@@ -315,11 +318,22 @@ class App:
             pady=3,
         ).pack(fill="x")
 
-    def _card(self, parent, title):
-        f = ttk.LabelFrame(
-            parent, text=f" {title} ", style="Card.TLabelframe", padding=(10, 6, 10, 8)
+    def _card(self, parent, num, title):
+        """A white card with its step number and title inside; returns the frame for its contents."""
+        box = tk.Frame(
+            parent, bg=CARD, highlightbackground=BORDER, highlightthickness=1
         )
-        f.pack(fill="x", pady=(0, 8))
+        box.pack(fill="x", pady=(0, 10))
+        head = tk.Frame(box, bg=CARD)
+        head.pack(fill="x", padx=12, pady=(10, 4))
+        tk.Label(head, text=num, bg=ACCENT, fg="white", font=FSB, width=2).pack(
+            side="left"
+        )
+        tk.Label(head, text=title, bg=CARD, fg=FG, font=FB).pack(
+            side="left", padx=(8, 0)
+        )
+        f = ttk.Frame(box, style="Card.TFrame", padding=(12, 2, 12, 12))
+        f.pack(fill="x")
         return f
 
     @staticmethod
@@ -327,7 +341,7 @@ class App:
         return ttk.Label(parent, text=text, style=style, **kw)
 
     def _build_connect(self, side):
-        f = self._card(side, "1  Connect")
+        f = self._card(side, "1", "Connect")
         self.mode_btns = [
             ttk.Radiobutton(
                 f, text=t, value=k, variable=self.mode, command=self._mode_changed
@@ -360,19 +374,20 @@ class App:
         )
         self._lab(
             self.hw_frame,
-            "Leave port and VISA name empty to find them.",
+            "Leave port and VISA name empty to find them. The relay address is in\n"
+            "the relay window on the Arduino's computer.",
             "Muted.TLabel",
         ).grid(row=3, column=0, columnspan=2, sticky="w", pady=(2, 0))
         row = ttk.Frame(f, style="Card.TFrame")
         row.pack(fill="x", pady=(8, 0))
-        self.b_connect = ttk.Button(
-            row, text="Connect", style="Accent.TButton", command=self.connect
-        )
+        self.connect_row = row
+        self.b_connect = ttk.Button(row, text="Connect", command=self.connect)
         self.b_connect.pack(side="left")
         self.b_disconnect = ttk.Button(row, text="Disconnect", command=self.disconnect)
         self.b_disconnect.pack(side="left", padx=6)
         row = ttk.Frame(f, style="Card.TFrame")
         row.pack(fill="x", pady=(6, 0))
+        self.scope_row = row  # only when there is a scope (real or simulated)
         self.b_setup = ttk.Button(row, text="Set up scope", command=self.setup_scope)
         self.b_setup.pack(side="left")
         self._lab(row, "  CH2").pack(side="left")
@@ -385,7 +400,7 @@ class App:
         self._lab(row, "V/div").pack(side="left")
 
     def _build_scan(self, side):
-        f = self._card(side, "2  Scan")
+        f = self._card(side, "2", "Scan")
         f.columnconfigure(1, weight=1)
         self._lab(f, "Session").grid(row=0, column=0, sticky="w", pady=2)
         ttk.Entry(f, textvariable=self.session).grid(
@@ -413,12 +428,13 @@ class App:
             width=3,
             state="readonly",
         ).pack(side="left", padx=3)
-        ttk.Checkbutton(
+        self.ring_btn = ttk.Checkbutton(
             f,
             text="100 ohm test ring (expect 40 equal readings)",
             variable=self.ring,
             command=self.draw_all,
-        ).grid(row=4, column=0, columnspan=2, sticky="w", pady=(4, 0))
+        )
+        self.ring_btn.grid(row=4, column=0, columnspan=2, sticky="w", pady=(4, 0))
         self.sim_frame = ttk.Frame(f, style="Card.TFrame")
         self.sim_frame.grid(row=5, column=0, columnspan=2, sticky="ew", pady=(4, 0))
         self.sim_frame.columnconfigure(1, weight=1)
@@ -438,9 +454,7 @@ class App:
         )
         row = ttk.Frame(f, style="Card.TFrame")
         row.grid(row=6, column=0, columnspan=2, sticky="ew", pady=(8, 0))
-        self.b_scan = ttk.Button(
-            row, text="Scan once", style="Accent.TButton", command=lambda: self.scan(1)
-        )
+        self.b_scan = ttk.Button(row, text="Scan once", command=lambda: self.scan(1))
         self.b_scan.pack(side="left")
         self.b_rep = ttk.Button(
             row,
@@ -458,14 +472,11 @@ class App:
         self.b_stop.pack(side="right")
 
     def _build_image(self, side):
-        f = self._card(side, "3  Image and files")
+        f = self._card(side, "3", "Image and files")
         row = ttk.Frame(f, style="Card.TFrame")
         row.pack(fill="x")
         self.b_base = ttk.Button(
-            row,
-            text="Use this set as baseline",
-            style="Accent.TButton",
-            command=self.use_baseline,
+            row, text="Use this set as baseline", command=self.use_baseline
         )
         self.b_base.pack(side="left")
         ttk.Button(row, text="Forget set", command=self.clear_set).pack(
@@ -550,18 +561,16 @@ class App:
         tab.columnconfigure(2, weight=1)
         top = ttk.Frame(tab, style="Card.TFrame")
         top.grid(row=0, column=0, columnspan=4, sticky="ew", pady=(0, 10))
-        self._lab(
+        intro = self._lab(
             top,
             "Run these after building or moving anything, and at the start of each session. Fix every FAIL before "
             "taking data: the scans are only as good as the worst line here.",
             wraplength=760,
             justify="left",
-        ).pack(side="left", anchor="w")
+        )
+        intro.pack(side="left", anchor="w")
         self.b_runall = ttk.Button(
-            top,
-            text="Run all (1-6)",
-            style="Accent.TButton",
-            command=self.run_all_checks,
+            top, text="Run all (1-6)", command=self.run_all_checks
         )
         self.b_runall.pack(side="right")
         self.chk = {}
@@ -599,14 +608,34 @@ class App:
         ttk.Separator(tab).grid(
             row=2 * len(CHECK_STEPS) + 1, column=0, columnspan=4, sticky="ew", pady=12
         )
-        self._lab(
+        foot = self._lab(
             tab,
             "Each check is also written to session_log.txt in the session folder. From a terminal: "
             "python check_setup.py --hardware does steps 1-6 without the window.",
             "Muted.TLabel",
             wraplength=900,
             justify="left",
-        ).grid(row=2 * len(CHECK_STEPS) + 2, column=0, columnspan=4, sticky="w")
+        )
+        foot.grid(row=2 * len(CHECK_STEPS) + 2, column=0, columnspan=4, sticky="w")
+
+        def fit(ev):
+            """Wrap the texts at the width the tab has, so nothing runs off the right edge."""
+            inner = ev.width - 28  # the tab's padding
+            fixed = (
+                sum((tab.grid_bbox(c, 1) or (0, 0, 0, 0))[2] for c in (0, 1, 3))
+                + 18
+                + 4
+            )
+            w = max(250, inner - fixed)
+            for c in self.chk.values():
+                c["res"].configure(wraplength=w)
+                c["adv"].configure(wraplength=w)
+            intro.configure(
+                wraplength=max(250, inner - self.b_runall.winfo_reqwidth() - 20)
+            )
+            foot.configure(wraplength=max(250, inner - 4))
+
+        tab.bind("<Configure>", fit, add="+")
 
     def _build_log(self):
         tab = ttk.Frame(self.nb, style="Card.TFrame", padding=6)
@@ -625,27 +654,24 @@ class App:
         self.logbox.tag_configure("warn", foreground=WARN)
 
     def _mode_changed(self):
+        """Show only the settings the chosen mode uses."""
         m = self.mode.get()
-        for parent in (self.hw_frame, self.hw_frame.winfo_children()[1]):
-            for w in parent.winfo_children():
-                self._set_state(w, m == "hw")
-        for w in self.sim_frame.winfo_children():
-            self._set_state(w, m == "sim")
+        if m == "hw":
+            self.hw_frame.pack(
+                fill="x", pady=(4, 0), padx=(18, 0), after=self.mode_btns[-1]
+            )
+            self.ring_btn.grid()
+        else:
+            self.hw_frame.pack_forget()
+            self.ring_btn.grid_remove()
+        if m == "sim":
+            self.scope_row.pack_forget()
+            self.sim_frame.grid()
+        else:
+            self.scope_row.pack(fill="x", pady=(6, 0), after=self.connect_row)
+            self.sim_frame.grid_remove()
         self.ring.set(m == "ring" or (self.ring.get() and m == "hw"))
         self.update_hint()
-
-    def _set_state(self, w, on):
-        try:
-            readonly = {
-                str(self.obj),
-                str(self.shots),
-            }  # comboboxes that offer a list only
-            if isinstance(w, ttk.Combobox) and str(w.cget("textvariable")) in readonly:
-                w.configure(state="readonly" if on else "disabled")
-            elif isinstance(w, (ttk.Entry, ttk.Button, ttk.Radiobutton, ttk.Combobox)):
-                w.configure(state="normal" if on else "disabled")
-        except tk.TclError:
-            pass
 
     # ------------------------------------------------------------ helpers
     def log(self, msg, tag=None):
@@ -769,7 +795,7 @@ class App:
         if m == "hw" and self.ard.get() == "relay" and not relay:
             messagebox.showerror(
                 "EIT scan",
-                "Type the relay address that mux_relay.py printed on the Arduino's computer, e.g. 10.0.0.5:5050.\n"
+                "Type the address shown in the relay window on the Arduino's computer, e.g. 10.0.0.5:5050.\n"
                 "Or pick 'Arduino here' if the Arduino is plugged into this computer.",
             )
             return
@@ -1394,47 +1420,88 @@ class App:
 
     # ------------------------------------------------------------ what to do next
     def update_hint(self):
-        self.hint.set("  " + self._next_step())
+        """The blue bar says what to do next, and that step's button is the blue one."""
+        text, key = self._next_step()
+        self.hint.set("  " + text)
+        nxt = {
+            "connect": self.b_connect,
+            "runall": self.b_runall,
+            "repeat": self.b_rep,
+            "baseline": self.b_base,
+        }
+        for k, b in nxt.items():
+            b.configure(style="Accent.TButton" if k == key else "TButton")
 
     def _next_step(self):
+        """(what to do next, the key of the button for it or None)."""
         label = self.label.get().strip()
         if self.imager is None:
-            return "Getting the image model ready ..."
+            return "Getting the image model ready ...", None
         if self.backend is None:
-            return "Pick Practice or Real hardware in card 1, then press Connect."
+            return (
+                "Pick Practice or Real hardware in card 1, then press Connect.",
+                "connect",
+            )
         if self.busy() and self.prog["total"]:
             return (
-                f"Scanning {self.prog['what']} ... keep the tank and the leads still."
+                f"Scanning {self.prog['what']} ... keep the tank and the leads still.",
+                None,
             )
         if self.busy():
-            return "Working ..."
+            return "Working ...", None
         if (
             not self.backend.simulated
             and not {"mux", "scope", *BENCH} <= self.checks_run
         ):
-            return "New session on real hardware: open 'Setup check' and press 'Run all' before taking data."
+            return (
+                "New session on real hardware: open 'Setup check' and press 'Run all' before taking data.",
+                "runall",
+            )
         if self.last_fail:
-            return "The last frame failed a check (red, under the plots). Fix that before taking more data."
+            return (
+                "The last frame failed a check (red, under the plots). Fix that before taking more data.",
+                None,
+            )
         if self.baseline is None:
             n = len(self.sets.get(label, []))
             if n == 0:
-                return f"Scan the tank as it is: label 'baseline', then Repeat ({self.nrep.get()} frames)."
+                return (
+                    f"Scan the tank as it is: label 'baseline', then Repeat ({self.nrep.get()} frames).",
+                    "repeat",
+                )
             if n < 3:
-                return f"'{label}' has {n} frame(s). Repeat until there are 3-5, then 'Use this set as baseline'."
-            return f"'{label}' has {n} frames. Press 'Use this set as baseline'."
+                return (
+                    f"'{label}' has {n} frame(s). Repeat until there are 3-5, then 'Use this set as baseline'.",
+                    "repeat",
+                )
+            return (
+                f"'{label}' has {n} frames. Press 'Use this set as baseline'.",
+                "baseline",
+            )
         if label == self.baseline:
-            return "Change the tank (water in the well, a peg), type a new label, and scan."
+            return (
+                "Change the tank (water in the well, a peg), type a new label, and scan.",
+                None,
+            )
         n = len(self.sets.get(label, []))
         if n == 0:
-            return f"Change the tank, then scan '{label}' (Repeat 3-5 times)."
+            return f"Change the tank, then scan '{label}' (Repeat 3-5 times).", "repeat"
         if n < 2 or self.last_snr is None or not np.isfinite(self.last_snr):
-            return f"Scan '{label}' again: signal / noise needs 2 or more frames in each set."
+            return (
+                f"Scan '{label}' again: signal / noise needs 2 or more frames in each set.",
+                "repeat",
+            )
         if self.last_snr >= sc.CHECKS["snr_image"]:
             return (
                 f"signal / noise {self.last_snr:.0f}: the image is real. Scan the baseline again at the end "
-                "to check for drift."
+                "to check for drift.",
+                None,
             )
-        return f"signal / noise {self.last_snr:.1f}: still noise. Add frames, make the change bigger, or rerun the setup check."
+        return (
+            f"signal / noise {self.last_snr:.1f}: still noise. Add frames, make the change bigger, or rerun "
+            "the setup check.",
+            "repeat",
+        )
 
     # ------------------------------------------------------------ drawing
     def draw_all(self):
@@ -1504,11 +1571,11 @@ class App:
         self.ax_cb.axis("off")
         self._disc(ax)
         if im is None:
-            ax.set_title("Image", fontsize=11, fontweight="bold")
+            ax.set_title("Image", fontsize=10, fontweight="bold")
             self._txt("Getting the image model ready ...")
             return
         if self.baseline is None or not self.sets.get(self.baseline):
-            ax.set_title("Image", fontsize=11, fontweight="bold")
+            ax.set_title("Image", fontsize=10, fontweight="bold")
             self._txt("The image appears once a baseline set is chosen.", MUTED)
             return
         base = sc.set_stats(self.sets[self.baseline])
@@ -1527,7 +1594,7 @@ class App:
             )
             self.last_snr = snr
         else:
-            ax.set_title(f"Baseline: '{self.baseline}'", fontsize=11, fontweight="bold")
+            ax.set_title(f"Baseline: '{self.baseline}'", fontsize=10, fontweight="bold")
             self._txt("Change the tank, give it a new label, and scan.", MUTED)
             return
         lim = float(np.percentile(np.abs(img), 99.5)) or 1.0
@@ -1661,8 +1728,8 @@ class App:
                 np.abs(st["mean"]) / ref,
                 yerr=yerr,
                 fmt="o",
-                color=C_AVG,
-                ms=3.5,
+                color=self._label_color(label),
+                ms=4.5,
                 lw=0.8,
                 capsize=0,
                 label=f"average of {st['n']}",
@@ -1672,7 +1739,7 @@ class App:
                 title += f", spread {st['median_spread_pct']:.2f} %"
         self._bg_read = None  # panel rebuilt: the next show is a full render
         (self.ln_now,) = ax.plot(
-            [], [], "o", color=C_NOW, ms=3.5, label="this frame", animated=True
+            [], [], "o", color=C_NOW, ms=2.5, label="this frame", animated=True
         )  # animated: redrawn on its own after each reading (see _blit_now)
         for k in range(5, sc.N_READ, 5):
             ax.axvline(k + 0.5, color="0.8", ls="--", lw=0.5)
@@ -1681,19 +1748,17 @@ class App:
             xlabel="Reading (5 per drive pair)",
             ylabel="Reading / mean",
         )
-        ax.set_title(title, fontsize=10, fontweight="bold")
-        ax.legend(loc="upper center", ncol=3, fontsize=7, frameon=False)
+        self._title_legend(ax, title, 3)
         self.update_now(redraw=False)
         self._ylim_read()
 
     def _ylim_read(self, grow_only=False):
-        """y range of the readings panel: 30 % above the highest point (room for the legend). True if it
-        changed. grow_only, during a frame: keep the range while every point fits, and grow it with extra
+        """y range of the readings panel: 10 % above the highest point. True if it changed. grow_only, during a frame: keep the range while every point fits, and grow it with extra
         room when one doesn't, so most readings are shown without a full render."""
         ax = self.ax_read
         ys = [np.asarray(ln.get_ydata(), float) for ln in ax.lines]
         top = max((float(np.nanmax(v)) for v in ys if v.size), default=1.5)
-        want = 1.3 * max(top, 1.2)
+        want = 1.1 * max(top, 1.2)
         cur = ax.get_ylim()[1]
         if grow_only:
             if want <= cur:
@@ -1728,14 +1793,47 @@ class App:
         for j, lab in enumerate(labels):
             xs = [n + 1 for n, f in enumerate(self.order) if f.label == lab]
             ys = [float(np.abs(f.z).mean()) for f in self.order if f.label == lab]
-            ax.plot(
-                xs, ys, "o", color=LABEL_COLORS[j % len(LABEL_COLORS)], ms=4, label=lab
-            )
+            ax.plot(xs, ys, "o", color=self._label_color(lab), ms=4.5, label=lab)
         ax.set(xlabel="Frame (in the order taken)", ylabel="Mean |V/I| (ohm)")
-        ax.set_title("Every frame: drift shows up here", fontsize=10, fontweight="bold")
+        self._title_legend(ax, "Every frame: drift shows up here", 5)
         if labels:
-            ax.legend(loc="best", fontsize=7, frameon=False)
             ax.set_xlim(0.5, len(self.order) + 0.5)
+        else:  # no axes numbers until there is something to show
+            ax.set(xticks=[], yticks=[])
+            ax.text(
+                0.5,
+                0.5,
+                "Each frame is added here as it is taken.",
+                ha="center",
+                va="center",
+                color=MUTED,
+                fontsize=9,
+                transform=ax.transAxes,
+            )
+
+    def _label_color(self, label):
+        """One colour per label, in the order the labels were first scanned."""
+        labels = list(dict.fromkeys(f.label for f in self.order))
+        j = labels.index(label) if label in labels else len(labels)
+        return LABEL_COLORS[j % len(LABEL_COLORS)]
+
+    @staticmethod
+    def _title_legend(ax, title, ncol):
+        """Title with the legend under it, above the axes: a legend never sits on the data."""
+        n = len(ax.get_legend_handles_labels()[1])
+        rows = -(-n // ncol) if n else 0
+        if n:
+            ax.legend(
+                loc="lower center",
+                bbox_to_anchor=(0.5, 1.0),
+                ncol=min(n, ncol),
+                fontsize=8,
+                frameon=False,
+                handletextpad=0.3,
+                columnspacing=1.4,
+                borderaxespad=0.2,
+            )
+        ax.set_title(title, fontsize=10, fontweight="bold", pad=4 + 13 * rows)
 
     def show_checks(self, f):
         for w in self.live_checks.winfo_children():
