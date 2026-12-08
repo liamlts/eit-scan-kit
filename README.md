@@ -74,10 +74,11 @@ Most bad data so far came from the setup, not the code. Go through this list eac
 
 ### Arduino on a second computer (the relay)
 
-On the computer with the Arduino, double-click `Start Arduino relay`. It prints an address like
-`10.0.0.5:5050`. In the scan window pick "Arduino on relay" and type that address. Both computers must be on
-the same network. Campus Wi-Fi often blocks this; a phone hotspot works. Details are in
-`docs/TWO_LAPTOPS.md`.
+On the computer with the Arduino, double-click `Start Arduino relay`. A window opens, finds the Arduino and
+shows an address like `10.0.0.5:5050` in large type. In the scan window pick "Arduino on relay" and type that
+address. Both computers must be on the same network. Campus Wi-Fi often blocks this; a phone hotspot works.
+The relay window also says when that computer's charger is plugged in (that brings back the noise on CH2),
+and keeps the computer from sleeping while the relay runs. Details are in `docs/TWO_LAPTOPS.md`.
 
 ## Practice first (no hardware)
 

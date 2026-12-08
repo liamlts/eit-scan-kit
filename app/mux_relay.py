@@ -91,19 +91,30 @@ class ArduinoLost(Exception):
     """The serial port stopped working (USB unplugged, or the Arduino reset and came back)."""
 
 
-def find_port():
+class RelayError(Exception):
+    """A problem the person at the Arduino's computer can fix (shown as a message, not a traceback)."""
+
+
+def arduino_ports():
+    """Serial ports that look like an Arduino (by USB ID with pyserial, else by name)."""
     try:
         from serial.tools import list_ports
 
-        ports = [p.device for p in list_ports.comports() if p.vid in ARDUINO_VIDS]
+        return [p.device for p in list_ports.comports() if p.vid in ARDUINO_VIDS]
     except ImportError:
-        ports = sorted(p for g in POSIX_GLOBS for p in glob.glob(g))
+        return sorted(p for g in POSIX_GLOBS for p in glob.glob(g))
+
+
+def find_port():
+    ports = arduino_ports()
     if not ports:
-        sys.exit(
+        raise RelayError(
             "No Arduino found on USB. Check the cable, or give the port with --port."
         )
     if len(ports) > 1:
-        sys.exit(f"More than one serial port: {ports}. Pick the Arduino with --port.")
+        raise RelayError(
+            f"More than one serial port: {ports}. Pick the Arduino with --port."
+        )
     return ports[0]
 
 
@@ -114,7 +125,9 @@ def open_serial(port):
         return serial.Serial(port, BAUD, timeout=2.0)
     except ImportError:
         if os.name == "nt":
-            sys.exit("On Windows this needs pyserial:  python -m pip install pyserial")
+            raise RelayError(
+                "On Windows this needs pyserial: run 'Setup (run once)', or python -m pip install pyserial"
+            ) from None
         return PosixSerial(port)
 
 
@@ -136,19 +149,35 @@ def open_arduino(port, reset_s=RESET_S):
         if not ident or ident.startswith("eit_mux"):
             break
     if not ident.startswith("eit_mux"):
-        sys.exit(
-            f"The Arduino on {port} answered '{ident}', not 'eit_mux ...'. Is eit_mux.ino loaded on it?"
+        ser.close()
+        raise RelayError(
+            f"The Arduino on {port} answered '{ident}', not 'eit_mux ...'. Is eit_mux.ino loaded on it, "
+            "and is the Arduino IDE's Serial Monitor closed?"
         )
     return ser, ident
 
 
+def first_open(port):
+    """open_arduino at the start: a port that won't open becomes a message (reconnect retries instead)."""
+    try:
+        return open_arduino(port)
+    except RelayError:
+        raise
+    except Exception as e:
+        raise RelayError(
+            f"Can't open {port} ({e}). Close the Arduino IDE (its Serial Monitor holds the port) and any "
+            "other relay; if that's not it, unplug the Arduino, plug it back in and try again."
+        ) from None
+
+
 def my_addresses():
     """This laptop's network addresses (nothing is sent: a UDP 'connect' only picks the outgoing interface)."""
-    addrs = set()
+    main, addrs = [], set()
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         s.connect(("192.0.2.1", 9))
-        addrs.add(s.getsockname()[0])
+        # the one the network traffic goes out on: listed first
+        main = [s.getsockname()[0]]
         s.close()
     except OSError:
         pass
@@ -160,22 +189,32 @@ def my_addresses():
         )
     except OSError:
         pass
-    return sorted(addrs)
+    return main + sorted(addrs - set(main))
 
 
 def listen(host, port):
     srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    # not on Windows: there it would let a second relay take the same port
+    if sys.platform != "win32":
+        srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     srv.bind((host, port))
     srv.listen(1)
     return srv
 
 
-def handle(conn, ser, quiet=False):
+def handle(conn, ser, quiet=False, on_cmd=None, stop=None):
+    """Pass commands from one connection to the Arduino until it closes. Returns the number passed.
+    on_cmd(cmd, reply, n) is called for each one instead of printing; with a timeout set on conn,
+    stop (a threading.Event) ends it."""
     buf = b""
     n = 0
     while True:
-        data = conn.recv(256)
+        try:
+            data = conn.recv(256)
+        except socket.timeout:
+            if stop is not None and stop.is_set():
+                return n
+            continue
         if not data:
             return n
         buf += data
@@ -189,15 +228,16 @@ def handle(conn, ser, quiet=False):
                     ser.reset_input_buffer()
                     ser.write((cmd + "\n").encode())
                     reply = read_line(ser) or "err relay: no answer from the Arduino"
-                except (
-                    Exception
-                ) as e:  # pyserial, termios or OS error: the USB link went away
+                except Exception as e:
+                    # pyserial, termios or OS error: the USB link went away
                     conn.sendall(
                         b"err relay: lost the Arduino (USB cable?), reconnecting\n"
                     )
                     raise ArduinoLost(e) from e
                 n += 1
-            if not quiet or reply.startswith("err"):
+            if on_cmd is not None:
+                on_cmd(cmd, reply, n)
+            elif not quiet or reply.startswith("err"):
                 print(f"  {cmd:9s} -> {reply}", flush=True)
             conn.sendall((reply + "\n").encode())
 
@@ -217,9 +257,9 @@ def reconnect(ser, port):
         time.sleep(1.0)
         try:
             ser, ident = open_arduino(port)
-        except (
-            Exception
-        ):  # port not there yet; a wrong answer from it still stops the relay
+        except RelayError:  # a wrong answer from it still stops the relay
+            raise
+        except Exception:  # port not there yet
             continue
         print(f"Arduino back on {port}: {ident}", flush=True)
         return ser
@@ -266,8 +306,11 @@ def main():
         "--quiet", action="store_true", help="print only errors, not every command"
     )
     a = ap.parse_args()
-    port = a.port or find_port()
-    ser, ident = open_arduino(port)
+    try:
+        port = a.port or find_port()
+        ser, ident = first_open(port)
+    except RelayError as e:
+        sys.exit(str(e))
     srv = listen("0.0.0.0", a.listen)
     print(f"Arduino on {port}: {ident}")
     addrs = my_addresses()
@@ -285,6 +328,8 @@ def main():
         serve(srv, ser, port, set(a.allow), a.quiet)
     except KeyboardInterrupt:
         print("stopped")
+    except RelayError as e:
+        sys.exit(str(e))
 
 
 if __name__ == "__main__":
